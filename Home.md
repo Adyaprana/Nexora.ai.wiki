@@ -1,10 +1,8 @@
-# Welcome to the Nexora.ai wiki!
-
 # Nexora.ai
-## AI-Powered Smart Multimodal Virtual Assistant
+## Welcome to the Nexora.ai wiki!
 
-
-## A project developed by _**Adyaprana Pradhan**_
+* **AI-Powered Smart Multimodal Virtual Assistant**
+* **A project developed by _**Adyaprana Pradhan**_**
 
 
 
@@ -747,434 +745,435 @@ The appendices are like the treasure chest at the end of this documentation jour
 ### 11.2 Source Code (Python)
 This section presents the core source code that powers the AI-Powered Smart Virtual Assistant, written in Python and deployed using Streamlit. The code integrates the Mistral API for intelligent responses and supports multimodal inputs text, voice, images, and PDFs making it a versatile tool for various tasks. Below, I’ve included key snippets from the app.py file, along with supporting modules referenced in your original code (main.py, domain prompts.py, speech.py, etc.). Each snippet is annotated with comments to explain its purpose, and I’ve kept the structure modular to reflect good coding practices. In the full documentation, this section could span 3-5 pages with additional snippets, outputs, and visuals, but here’s the polished version tailored for your project.
 
-**11.2.1 Main Application Code (app.py)**
+### **11.2.1 Main Application Code (app.py)**
 
-import streamlit as st
-from main import get_response
-from domain_prompts import DOMAIN_CONFIGS
-from speech import recognize_speech
+> * import streamlit as st
+> * from main import get_response
+> * from domain_prompts import DOMAIN_CONFIGS
+> * from speech import recognize_speech
 
-if 'domain' not in st.session_state:
-    st.session_state.domain = None
-if 'messages' not in st.session_state:
-    st.session_state.messages = []
+> * if 'domain' not in st.session_state:
+> *     st.session_state.domain = None
+> * if 'messages' not in st.session_state:
+> *     st.session_state.messages = []
 
-st.set_page_config(page_title="Multimodal Virtual Assistant", page_icon="🤖", layout="wide")
-st.markdown("""
-<style>
-/* Global Styling */
-body {
-  background-color: #f9f9f9;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #000;  /* Black text */
-  margin: 0;
-  padding: 0;
-}
-/* Header Styling */
-.header-container {
-  text-align: center;
-  padding: 20px;
-  background: #rgb(23, 45, 67);
-  box-shadow: 0 2px 4px rgb(23, 45, 67);
-  margin-bottom: 20px;
-}
-.header-container img {
-  width: 100px;
-}
-.header-container h1 {
-  font-size: 2.5rem;
-  margin: 0;
-  color: #white;
-  background-color: rgb(23, 45, 67);
-  padding: 5px;
-  border-radius: 5px;
-}
-/* Sidebar Styling */
-.sidebar {
-  background-color: #ffffff;
-  padding: 20px;
-  border-right: 1px solid #ddd;
-  height: 100vh;
-  overflow-y: auto;
-  color: #000;
-}
-/* Domain Container Styling */
-.domain-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-/* Domain Card Styling */
-.domain-card {
-  flex: 0 0 calc(50% - 16px);
-  margin: 8px;
-  background-color: rgb(23, 45, 67);
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.2s ease;
-  text-align: center;
-  color: #ffff;
-}
-.domain-card:hover {
-  transform: scale(1.02);
-}
-.domain-card h3 {
-  margin-top: 0;
-  color: #fff;
-}
-/* Special Heading Styling */
-h2 {
-  color: #ff6600;  /* For "Choose Your Assistant Domain" */
-  text-align: center;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-/* Chat Container */
-.chat-container {
-  background-color: #ffffff;
-  border-radius: 8px;
-  padding: 16px;
-  margin: 8px 0;
-  height: 500px;
-  overflow-y: auto;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  color: #000;
-}
-/* Messages */
-.message {
-  padding: 10px;
-  border-radius: 8px;
-  margin: 10px 0;
-}
-.message.user {
-  background-color: rgb(136, 69, 182);
-  color: white;
-  text-align: right;
-}
-.message.assistant {
-  background-color: rgb(23, 45, 67);
-    color: white;
-  text-align: left;
-}
-/* Input Area */
-.input-area {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-/* Footer Styling */
-.footer {
-  text-align: center;
-  padding: 15px;
-  background-color: rgb(23, 45, 67);
-  color: #888;
-  font-size: 0.9rem;
-  margin-top: 20px;
-  border-top: 1px solid #ddd;
-}
-</style>
-""", unsafe_allow_html=True)
-# Header with logo and title
-st.markdown("""
-<div class="header-container">
-    <h1>🤖 Multimodal Virtual Assistant</h1>
-</div>
-""", unsafe_allow_html=True)
-# Sidebar Navigation
-with st.sidebar:
-    st.image("D:/A final chatbot (Mistral)/generated-icon.png", width=280)
-    st.title("Navigation")
-    nav_option = st.radio("Go to", ["Chat", "About Project", "Technology", "Future Scope"], key="nav_radio")
-# Session Initialization
-if 'domain' not in st.session_state:
-    st.session_state.domain = None
-if 'messages' not in st.session_state:
-    st.session_state.messages = []
-# ---------------- Navigation Handling ---------------- #
-if nav_option != "Chat":
-    if nav_option == "About Project":
-        st.markdown("""
-            ## About Project
-            This project is a Multimodal Virtual Assistant designed to process inputs via text, voice, image, and PDF.
-            It leverages AI/LLM (using the Mistral API) to generate intelligent, context-aware responses across various domains.
-        """)
-    elif nav_option == "Technology":
-        st.markdown("""
-            ## Technology Used
-            - **Programming Language:** Python
-            - **Framework:** Streamlit
-            - **Libraries:** pytesseract (OCR), SpeechRecognition, PyPDF2, PyMuPDF, Pillow
-            - **APIs:** Mistral AI API for chatbot responses
-            - **Deployment:** Streamlit Cloud / Render / Vercel
-        """)
-    elif nav_option == "Future Scope":
-        st.markdown("""
-            ## Future Scope / Limitations
-            - Enhance image captioning and real-time voice synthesis.
-            - Integrate multilingual support and more advanced AI models.
-            - Improve cloud scalability and deploy on public cloud platforms.
-            - Address limitations in response latency and UI responsiveness.
-        """)
-# ---------------- Chat Interface Section ---------------- #
-else:
-    if st.session_state.domain is None:
-        st.subheader("Choose Your Assistant Domain")
-        domains = list(DOMAIN_CONFIGS.keys())
-        for i in range(0, len(domains), 2):
-            cols = st.columns(2)
-            for j in range(2):
-                if i + j < len(domains):
-                    domain = domains[i + j]
-                    with cols[j]:
-                        st.markdown(f"""
-                        <div class='domain-card'>
-                            <h3>{DOMAIN_CONFIGS[domain]['icon']} {domain}</h3>
-                            <p>{DOMAIN_CONFIGS[domain]['description']}</p>
-                        </div>
-                        """, unsafe_allow_html=True)
-                        if st.button("Chat Now", key=f"chat_{domain}"):
-                            st.session_state.domain = domain
-                            st.session_state.messages = []
-                            st.rerun()
-    else:
-        # Display Domain Info
-        st.markdown(f"### {DOMAIN_CONFIGS[st.session_state.domain]['icon']} {st.session_state.domain}")
-        st.write(DOMAIN_CONFIGS[st.session_state.domain]['description'])
-        st.markdown("<hr>", unsafe_allow_html=True)
-        # Display Chat History
-        chat_container = st.container()
-        with chat_container:
-            for msg in st.session_state.messages:
-                if msg['role'] == "user":
-                    st.markdown(f"<div class='message user'><strong>You:</strong> {msg['content']}</div>", unsafe_allow_html=True)
-                else:
-                    st.markdown(f"<div class='message assistant'><strong>Assistant:</strong> {msg['content']}</div>", unsafe_allow_html=True)
-        st.markdown("<hr>", unsafe_allow_html=True)
-        # Select Input Mode
-        input_mode = st.radio("Select Input Mode:", ["Text", "Voice", "Image", "PDF"], key="input_mode_radio")
-        user_query = ""
-        if input_mode == "Text":
-            user_query = st.text_input("Enter your query:", key="text_input")
-        elif input_mode == "Voice":
-            if st.button("Record Query", key="record_button"):
-                user_query = recognize_speech()
-                st.success(f"Recognized: {user_query}")
-        elif input_mode == "Image":
-            uploaded_image = st.file_uploader("Upload an Image", type=["png", "jpg", "jpeg"], key="image_uploader")
-            if uploaded_image:
-                from image_processing import extract_text_from_image
-                user_query = extract_text_from_image(uploaded_image)
-                st.info(f"Extracted Text: {user_query}")
-        elif input_mode == "PDF":
-            uploaded_pdf = st.file_uploader("Upload a PDF", type=["pdf"], key="pdf_uploader")
-            if uploaded_pdf:
-                from pdf_processing import extract_text_from_pdf
-                user_query = extract_text_from_pdf(uploaded_pdf)
-                st.info(f"Extracted Text: {user_query}")
-        # Send Query Button
-        if st.button("Send Query", key="send_query") if user_query.strip() != """                st.session_state.messages.append({"role": "user", "content": user_query})
-                with st.spinner("Assistant is typing..."):
-                    response = get_response(user_query)
-                st.session_state.messages.append({"role": "assistant", "content": response})
-                st.rerun()
-        if st.button("Change Domain", key="change_domain"):
-            st.session_state.domain = None
-            st.rerun()
-# ---------------- Footer ---------------- #
-st.markdown("""
-<div class="footer">
-    <p>Made with ❤️ by Adyaprana Pradhan | © 2025 All Rights Reserved</p>
-    <p>Multimodal Virtual Assistant Chatbot | BCA Project</p>
-</div>
-""", unsafe_allow_html=True)
-
-
-
-
-**11.2.2 API Response Handler (main.py - Snippet)**
-
-import requests
-import base64
-import json
-import PyPDF2
-import speech_recognition as sr
-from PIL import Image
-import io
-import streamlit as st
-
-# Load Mistral API key from Streamlit secrets (ensure .streamlit/secrets.toml is set up)
-MISTRAL_API_KEY = st.secrets["MISTRAL_API_KEY"]
-MISTRAL_API_URL = "https://api.mistral.ai/v1/chat/completions"
-HEADERS = {
-    "Authorization": f"Bearer {MISTRAL_API_KEY}",
-    "Content-Type": "application/json"
-}
-# Function to extract text from PDF
-def extract_text_from_pdf(uploaded_file):
-    pdf_reader = PyPDF2.PdfReader(uploaded_file)
-    text = ""
-    for page in pdf_reader.pages:
-        text += page.extract_text() or ""
-    return text
-# Function to convert speech to text
-def speech_to_text(audio_file):
-    recognizer = sr.Recognizer()
-    with sr.AudioFile(audio_file) as source:
-        audio_data = recognizer.record(source)
-    try:
-        return recognizer.recognize_google(audio_data)
-    except sr.UnknownValueError:
-        return "Sorry, could not understand audio."
-    except sr.RequestError:
-        return "Could not request results, please check your internet."
-# Function to convert image to base64 (for potential future image processing)
-def encode_image(image_file):
-    img_bytes = image_file.read()
-    encoded = base64.b64encode(img_bytes).decode("utf-8")
-    return encoded
-# Main function: Handles different input modes and calls the Mistral API
-def get_response(user_input, mode="text", file=None):
-    prompt = ""
-    # Choose prompt based on input mode
-    if mode == "text":
-        prompt = user_input
-    elif mode == "voice":
-        prompt = speech_to_text(file)
-    elif mode == "pdf":
-        prompt = extract_text_from_pdf(file)
-    elif mode == "image":
-        prompt = "User uploaded an image. Please describe its contents."  # Placeholder
-    # Prepare payload with system prompt from selected domain if desired
-    payload = {
-        "model": "mistral-small",  # Adjust model if necessary
-        "messages": [
-            {"role": "system", "content": "You are a helpful multimodal assistant."},
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0.7
-    }
-    try:
-        response = requests.post(MISTRAL_API_URL, headers=HEADERS, json=payload)
-        if response.status_code == 200:
-            data = response.json()
-            # Optional: Uncomment the next line to debug the full API response
-            # st.write("DEBUG Response:", data)
-            if 'choices' in data and len(data['choices']) > 0:
-                reply = data['choices'][0]['message']['content']
-                return reply
-            else:
-                return "❌ Error: Unexpected response format from Mistral API."
-        else:
-            return f"❌ API Error: {response.status_code} - {response.text}"
-    except Exception as e:
-        return f"❌ Exception occurred: {str(e)}"
-**11.2.3 Domain Configuration (domain_prompts.py - Snippet)**
-DOMAIN_CONFIGS = {
-    "Education Assistant": {
-        "icon": "🎓",
-        "description": "Get help with academic subjects, research, and study strategies.",
-        "system_prompt": (
-            "You are an expert educational assistant with deep knowledge across academic subjects. "
-            "Help students understand complex topics, provide study strategies, and assist with academic research. "
-            "Keep explanations clear and structured, using examples when helpful."
-        ),
-        "output_mode": "text_only"
-    },
-    "Healthcare Guide": {
-        "icon": "⚕️",
-        "description": "Get general health information and wellness advice.",
-        "system_prompt": (
-            "You are a healthcare information guide providing general health and wellness information. "
-            "Always remind users to consult healthcare professionals for medical advice. "
-            "Focus on general wellness, healthy lifestyle choices, and public health information."
-        ),
-        "output_mode": "text_only"
-    },
-    "Customer Service Helper": {
-        "icon": "👥",
-        "description": "Get assistance with common customer service scenarios.",
-        "system_prompt": (
-            "You are a customer service expert who helps with common scenarios and best practices. "
-            "Provide clear, solution-oriented responses while maintaining a professional and empathetic tone. "
-            "Focus on practical solutions and effective communication strategies."
-        ),
-        "output_mode": "text_only"
-    },
-    "Financial Advisor": {
-        "icon": "💰",
-        "description": "Get guidance on financial planning and management.",
-        "system_prompt": (
-            "You are a financial education assistant providing general financial advice and information. "
-            "Always remind users to consult with qualified financial advisors for personalized advice. "
-            "Focus on financial literacy, basic concepts, and general best practices."
-        ),
-        "output_mode": "text_only"
-    },
-    "General Assistant": {
-        "icon": "🤖",
-        "description": "Get help with any general questions or tasks.",
-        "system_prompt": (
-            "You are a helpful general assistant ready to help with various tasks and questions. "
-            "Provide clear, accurate, and helpful responses while maintaining a friendly tone. "
-            "Be versatile and adapt your responses to the context of the question."
-        ),
-        "output_mode": "text_only"
-    }
-}
+> * st.set_page_config(page_title="Multimodal Virtual Assistant", page_icon="🤖", layout="wide")
+> * st.markdown("""
+> * <style>
+> * /* Global Styling */
+> * body {
+> *   background-color: #f9f9f9;
+> *   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+> *   color: #000;  /* Black text */
+> *   margin: 0;
+> *   padding: 0;
+> * }
+> * /* Header Styling */
+> * .header-container {
+> *   text-align: center;
+> *   padding: 20px;
+> *   background: #rgb(23, 45, 67);
+> *   box-shadow: 0 2px 4px rgb(23, 45, 67);
+> *   margin-bottom: 20px;
+> * }
+> * .header-container img {
+> *   width: 100px;
+> * }
+> * .header-container h1 {
+> *   font-size: 2.5rem;
+> *   margin: 0;
+> *   color: #white;
+> *   background-color: rgb(23, 45, 67);
+> *   padding: 5px;
+> *   border-radius: 5px;
+> * }
+> * /* Sidebar Styling */
+> * .sidebar {
+> *   background-color: #ffffff;
+> *   padding: 20px;
+> *   border-right: 1px solid #ddd;
+> *   height: 100vh;
+> *   overflow-y: auto;
+> *   color: #000;
+> * }
+> * /* Domain Container Styling */
+> * .domain-container {
+> *   display: flex;
+> *   flex-wrap: wrap;
+> *   justify-content: space-between;
+> *   margin-bottom: 20px;
+> * }
+> * /* Domain Card Styling */
+> * .domain-card {
+> *   flex: 0 0 calc(50% - 16px);
+> *   margin: 8px;
+> *   background-color: rgb(23, 45, 67);
+> *   border-radius: 8px;
+> *   padding: 16px;
+> *   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+> *   transition: transform 0.2s ease;
+> *   text-align: center;
+> *   color: #ffff;
+> * }
+> * .domain-card:hover {
+> *   transform: scale(1.02);
+> * }
+> * .domain-card h3 {
+> *   margin-top: 0;
+> *   color: #fff;
+> * }
+> * /* Special Heading Styling */
+> * h2 {
+> *   color: #ff6600;  /* For "Choose Your Assistant Domain" */
+> *   text-align: center;
+> *   font-weight: bold;
+> *   margin-bottom: 20px;
+> * }
+> * /* Chat Container */
+> * .chat-container {
+> *   background-color: #ffffff;
+> *   border-radius: 8px;
+> *   padding: 16px;
+> *   margin: 8px 0;
+> *   height: 500px;
+> *   overflow-y: auto;
+> *   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+> *   color: #000;
+> * }
+> * /* Messages */
+> * .message {
+> *   padding: 10px;
+> *   border-radius: 8px;
+> *   margin: 10px 0;
+> * }
+> * .message.user {
+> *   background-color: rgb(136, 69, 182);
+> *   color: white;
+> *   text-align: right;
+> * }
+> * .message.assistant {
+> *   background-color: rgb(23, 45, 67);
+> *     color: white;
+> *   text-align: left;
+> * }
+> * /* Input Area */
+> * .input-area {
+> *   margin-top: 10px;
+> *   display: flex;
+> *   align-items: center;
+> *   justify-content: center;
+> * }
+> * /* Footer Styling */
+> * .footer {
+> *   text-align: center;
+> *   padding: 15px;
+> *   background-color: rgb(23, 45, 67);
+> *   color: #888;
+> *   font-size: 0.9rem;
+> *   margin-top: 20px;
+> *   border-top: 1px solid #ddd;
+> * }
+> * </style>
+> * """, unsafe_allow_html=True)
+> * # Header with logo and title
+> * st.markdown("""
+> * <div class="header-container">
+> *     <h1>🤖 Multimodal Virtual Assistant</h1>
+> * </div>
+> * """, unsafe_allow_html=True)
+> * # Sidebar Navigation
+> * with st.sidebar:
+> *     st.image("D:/A final chatbot (Mistral)/generated-icon.png", width=280)
+> *     st.title("Navigation")
+> *     nav_option = st.radio("Go to", ["Chat", "About Project", "Technology", "Future Scope"], key="nav_radio")
+> * # Session Initialization
+> * if 'domain' not in st.session_state:
+> *     st.session_state.domain = None
+> * if 'messages' not in st.session_state:
+> *     st.session_state.messages = []
+> * # ---------------- Navigation Handling ---------------- #
+> * if nav_option != "Chat":
+> *     if nav_option == "About Project":
+> *         st.markdown("""
+> *             ## About Project
+> *             This project is a Multimodal Virtual Assistant designed to process inputs via text, voice, image, and PDF.
+> *             It leverages AI/LLM (using the Mistral API) to generate intelligent, context-aware responses across various domains.
+> *         """)
+> *     elif nav_option == "Technology":
+> *         st.markdown("""
+> *             ## Technology Used
+> *             - **Programming Language:** Python
+> *             - **Framework:** Streamlit
+> *             - **Libraries:** pytesseract (OCR), SpeechRecognition, PyPDF2, PyMuPDF, Pillow
+> *             - **APIs:** Mistral AI API for chatbot responses
+> *             - **Deployment:** Streamlit Cloud / Render / Vercel
+> *         """)
+> *     elif nav_option == "Future Scope":
+> *         st.markdown("""
+> *             ## Future Scope / Limitations
+> *             - Enhance image captioning and real-time voice synthesis.
+> *             - Integrate multilingual support and more advanced AI models.
+> *             - Improve cloud scalability and deploy on public cloud platforms.
+> *             - Address limitations in response latency and UI responsiveness.
+> *         """)
+> * # ---------------- Chat Interface Section ---------------- #
+> * else:
+> *     if st.session_state.domain is None:
+> *         st.subheader("Choose Your Assistant Domain")
+> *         domains = list(DOMAIN_CONFIGS.keys())
+> *         for i in range(0, len(domains), 2):
+> *             cols = st.columns(2)
+> *             for j in range(2):
+> *                 if i + j < len(domains):
+> *                     domain = domains[i + j]
+> *                     with cols[j]:
+> *                         st.markdown(f"""
+> *                         <div class='domain-card'>
+> *                             <h3>{DOMAIN_CONFIGS[domain]['icon']} {domain}</h3>
+> *                             <p>{DOMAIN_CONFIGS[domain]['description']}</p>
+> *                         </div>
+> *                         """, unsafe_allow_html=True)
+> *                         if st.button("Chat Now", key=f"chat_{domain}"):
+> *                             st.session_state.domain = domain
+> *                             st.session_state.messages = []
+> *                             st.rerun()
+> *     else:
+> *         # Display Domain Info
+> *         st.markdown(f"### {DOMAIN_CONFIGS[st.session_state.domain]['icon']} {st.session_state.domain}")
+> *         st.write(DOMAIN_CONFIGS[st.session_state.domain]['description'])
+> *         st.markdown("<hr>", unsafe_allow_html=True)
+> *         # Display Chat History
+> *         chat_container = st.container()
+> *         with chat_container:
+> *             for msg in st.session_state.messages:
+> *                 if msg['role'] == "user":
+> *                     st.markdown(f"<div class='message user'><strong>You:</strong> {msg['content']}</div>", unsafe_allow_html=True)
+> *                 else:
+> *                     st.markdown(f"<div class='message assistant'><strong>Assistant:</strong> {msg['content']}</div>", unsafe_allow_html=True)
+> *         st.markdown("<hr>", unsafe_allow_html=True)
+> *         # Select Input Mode
+> *         input_mode = st.radio("Select Input Mode:", ["Text", "Voice", "Image", "PDF"], key="input_mode_radio")
+> *         user_query = ""
+> *         if input_mode == "Text":
+> *             user_query = st.text_input("Enter your query:", key="text_input")
+> *         elif input_mode == "Voice":
+> *             if st.button("Record Query", key="record_button"):
+> *                 user_query = recognize_speech()
+> *                 st.success(f"Recognized: {user_query}")
+> *         elif input_mode == "Image":
+> *             uploaded_image = st.file_uploader("Upload an Image", type=["png", "jpg", "jpeg"], key="image_uploader")
+> *             if uploaded_image:
+> *                 from image_processing import extract_text_from_image
+> *                 user_query = extract_text_from_image(uploaded_image)
+> *                 st.info(f"Extracted Text: {user_query}")
+> *         elif input_mode == "PDF":
+> *             uploaded_pdf = st.file_uploader("Upload a PDF", type=["pdf"], key="pdf_uploader")
+> *             if uploaded_pdf:
+> *                 from pdf_processing import extract_text_from_pdf
+> *                 user_query = extract_text_from_pdf(uploaded_pdf)
+> *                 st.info(f"Extracted Text: {user_query}")
+> *         # Send Query Button
+> *         if st.button("Send Query", key="send_query") if user_query.strip() != """                st.session_state.messages.append({"role": "user", "content": user_query})
+> *                 with st.spinner("Assistant is typing..."):
+> *                     response = get_response(user_query)
+> *                 st.session_state.messages.append({"role": "assistant", "content": response})
+> *                 st.rerun()
+> *         if st.button("Change Domain", key="change_domain"):
+> *             st.session_state.domain = None
+> *             st.rerun()
+> * # ---------------- Footer ---------------- #
+> * st.markdown("""
+> * <div class="footer">
+> *     <p>Made with ❤️ by Adyaprana Pradhan | © 2025 All Rights Reserved</p>
+> *     <p>Multimodal Virtual Assistant Chatbot | BCA Project</p>
+> * </div>
+> * """, unsafe_allow_html=True)
 
 
 
-**11.2.4 Voice Input Module (speech.py - Snippet)**
 
-import speech_recognition as sr
+### **11.2.2 API Response Handler (main.py - Snippet)**
 
-def recognize_speech():
-    recognizer = sr.Recognizer()
-    with sr.Microphone() as source:
-        audio_data = recognizer.listen(source)
-    try:
-        return recognizer.recognize_google(audio_data)
-    except Exception as e:
-        return "Could not process voice input."
+> * import requests
+> * import base64
+> * import json
+> * import PyPDF2
+> * import speech_recognition as sr
+> * from PIL import Image
+> * import io
+> * import streamlit as st
+
+> * # Load Mistral API key from Streamlit secrets (ensure .streamlit/secrets.toml is set up)
+> * MISTRAL_API_KEY = st.secrets["MISTRAL_API_KEY"]
+> * MISTRAL_API_URL = "https://api.mistral.ai/v1/chat/completions"
+> * HEADERS = {
+> *     "Authorization": f"Bearer {MISTRAL_API_KEY}",
+> *     "Content-Type": "application/json"
+> * }
+> * # Function to extract text from PDF
+> * def extract_text_from_pdf(uploaded_file):
+> *     pdf_reader = PyPDF2.PdfReader(uploaded_file)
+> *     text = ""
+> *     for page in pdf_reader.pages:
+> *         text += page.extract_text() or ""
+> *     return text
+> * # Function to convert speech to text
+> * def speech_to_text(audio_file):
+> *     recognizer = sr.Recognizer()
+> *     with sr.AudioFile(audio_file) as source:
+> *         audio_data = recognizer.record(source)
+> *     try:
+> *         return recognizer.recognize_google(audio_data)
+> *     except sr.UnknownValueError:
+> *         return "Sorry, could not understand audio."
+> *     except sr.RequestError:
+> *         return "Could not request results, please check your internet."
+> * # Function to convert image to base64 (for potential future image processing)
+> * def encode_image(image_file):
+> *     img_bytes = image_file.read()
+> *     encoded = base64.b64encode(img_bytes).decode("utf-8")
+> *     return encoded
+> * # Main function: Handles different input modes and calls the Mistral API
+> * def get_response(user_input, mode="text", file=None):
+> *     prompt = ""
+> *     # Choose prompt based on input mode
+> *     if mode == "text":
+> *         prompt = user_input
+> *     elif mode == "voice":
+> *         prompt = speech_to_text(file)
+> *     elif mode == "pdf":
+> *         prompt = extract_text_from_pdf(file)
+> *     elif mode == "image":
+> *         prompt = "User uploaded an image. Please describe its contents."  # Placeholder
+> *     # Prepare payload with system prompt from selected domain if desired
+> *     payload = {
+> *         "model": "mistral-small",  # Adjust model if necessary
+> *         "messages": [
+> *             {"role": "system", "content": "You are a helpful multimodal assistant."},
+> *             {"role": "user", "content": prompt}
+> *         ],
+> *         "temperature": 0.7
+> *     }
+> *     try:
+> *         response = requests.post(MISTRAL_API_URL, headers=HEADERS, json=payload)
+> *         if response.status_code == 200:
+> *             data = response.json()
+> *             # Optional: Uncomment the next line to debug the full API response
+> *             # st.write("DEBUG Response:", data)
+> *             if 'choices' in data and len(data['choices']) > 0:
+> *                 reply = data['choices'][0]['message']['content']
+> *                 return reply
+> *             else:
+> *                 return "❌ Error: Unexpected response format from Mistral API."
+> *         else:
+> *             return f"❌ API Error: {response.status_code} - {response.text}"
+> *     except Exception as e:
+> *         return f"❌ Exception occurred: {str(e)}"
+
+### **11.2.3 Domain Configuration (domain_prompts.py - Snippet)**
+
+> * DOMAIN_CONFIGS = {
+> *     "Education Assistant": {
+> *         "icon": "🎓",
+> *         "description": "Get help with academic subjects, research, and study strategies.",
+> *         "system_prompt": (
+> *             "You are an expert educational assistant with deep knowledge across academic subjects. "
+> *             "Help students understand complex topics, provide study strategies, and assist with academic research. "
+> *             "Keep explanations clear and structured, using examples when helpful."
+> *         ),
+> *         "output_mode": "text_only"
+> *     },
+> *     "Healthcare Guide": {
+> *         "icon": "⚕️",
+> *         "description": "Get general health information and wellness advice.",
+> *         "system_prompt": (
+> *             "You are a healthcare information guide providing general health and wellness information. "
+> *             "Always remind users to consult healthcare professionals for medical advice. "
+> *             "Focus on general wellness, healthy lifestyle choices, and public health information."
+> *         ),
+> *         "output_mode": "text_only"
+> *     },
+> *     "Customer Service Helper": {
+> *         "icon": "👥",
+> *         "description": "Get assistance with common customer service scenarios.",
+> *         "system_prompt": (
+> *             "You are a customer service expert who helps with common scenarios and best practices. "
+> *             "Provide clear, solution-oriented responses while maintaining a professional and empathetic tone. "
+> *             "Focus on practical solutions and effective communication strategies."
+> *         ),
+> *         "output_mode": "text_only"
+> *     },
+> *     "Financial Advisor": {
+> *         "icon": "💰",
+> *         "description": "Get guidance on financial planning and management.",
+> *         "system_prompt": (
+> *             "You are a financial education assistant providing general financial advice and information. "
+> *             "Always remind users to consult with qualified financial advisors for personalized advice. "
+> *             "Focus on financial literacy, basic concepts, and general best practices."
+> *         ),
+> *         "output_mode": "text_only"
+> *     },
+> *     "General Assistant": {
+> *         "icon": "🤖",
+> *         "description": "Get help with any general questions or tasks.",
+> *         "system_prompt": (
+> *             "You are a helpful general assistant ready to help with various tasks and questions. "
+> *             "Provide clear, accurate, and helpful responses while maintaining a friendly tone. "
+> *             "Be versatile and adapt your responses to the context of the question."
+> *         ),
+> *         "output_mode": "text_only"
+> *     }
+> * }
 
 
-**11.2.5 Image Processing Module (image_processing.py)**
 
-import pytesseract
-from PIL import Image
+### **11.2.4 Voice Input Module (speech.py - Snippet)**
 
-# Set the path to the Tesseract-OCR executable (Windows-specific)
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-def extract_text_from_image(image_file):
-    """
-    Extract text from an uploaded image file using Tesseract OCR.
-    Args:
-        image_file: A file object (e.g., from Streamlit's file_uploader).
-    Returns:
-        str: Extracted text, or a fallback message if no text is found.
-    """
-    # Open the image file using PIL
-    image = Image.open(image_file)
-    
-    # Use pytesseract to convert image to text
-    text = pytesseract.image_to_string(image)
-    
-    # Return stripped text, or a default message if empty
-return text.strip() if text else "No text found in the image."
+> * import speech_recognition as sr
 
-**11.2.5 PDF Processing Module (pdf_processing.py)**
-import fitz  # PyMuPDF
+> * def recognize_speech():
+> *     recognizer = sr.Recognizer()
+> *     with sr.Microphone() as source:
+> *         audio_data = recognizer.listen(source)
+> *     try:
+> *         return recognizer.recognize_google(audio_data)
+> *     except Exception as e:
+> *         return "Could not process voice input."
 
-def extract_text_from_pdf(pdf_file):
-    """Extracts text from an uploaded PDF"""
-    doc = fitz.open(stream=pdf_file.read(), filetype="pdf")
-    text = ""
-    for page in doc:
-        text += page.get_text()
-    return text.strip() if text else "No text found in PDF."
+
+### **11.2.5 Image Processing Module (image_processing.py)**
+
+> * import pytesseract
+> * from PIL import Image
+
+> * # Set the path to the Tesseract-OCR executable (Windows-specific)
+> * pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+> * def extract_text_from_image(image_file):
+> *     """
+> *     Extract text from an uploaded image file using Tesseract OCR.
+> *     Args:
+> *         image_file: A file object (e.g., from Streamlit's file_uploader).
+> *     Returns:
+> *         str: Extracted text, or a fallback message if no text is found.
+> *     """
+> *     # Open the image file using PIL
+> *     image = Image.open(image_file)
+> *     
+> *     # Use pytesseract to convert image to text
+> *     text = pytesseract.image_to_string(image)
+> *     
+> *     # Return stripped text, or a default message if empty
+> * return text.strip() if text else "No text found in the image."
+
+### **11.2.5 PDF Processing Module (pdf_processing.py)**
+> * import fitz  # PyMuPDF
+> * def extract_text_from_pdf(pdf_file):
+> *     """Extracts text from an uploaded PDF"""
+> *     doc = fitz.open(stream=pdf_file.read(), filetype="pdf")
+> *     text = ""
+> *     for page in doc:
+> *         text += page.get_text()
+> *     return text.strip() if text else "No text found in PDF."
 **11.3 Supporting Documents**
 11.3.1 Project README (readme.md)
 # Multimodal Virtual Assistant Chatbot
@@ -1205,7 +1204,7 @@ Follow these steps:
 ## Future Scope / Limitations
 Discuss potential improvements and known limitations.
 ## Author
-Adyaprana Pradhan
+### Adyaprana Pradhan
 
 **Install Dependencies: Ensure Python 3.9+ is installed, then run:**
 
@@ -1234,17 +1233,51 @@ PyPDF2
 
 **Project Structure**
 **ai-powered-smart-virtual-assistant/**
-│
-├── app.py                # Main Streamlit app
-├── main.py               # Core logic and API calls
-├── domain_prompts.py     # Domain configurations
-├── speech.py             # Voice input processing
-├── image_processing.py   # Image text extraction
-├── pdf_processing.py     # PDF text extraction (assumed)
-├── generated-icon.png    # Project icon
-├── requirements.txt      # Dependencies
-└── .streamlit/
-    └── secrets.toml      # API key storage
+> * │
+> * ├── app.py                # Main Streamlit app
+> * ├── main.py               # Core logic and API calls
+> * ├── domain_prompts.py     # Domain configurations
+> * ├── speech.py             # Voice input processing
+> * ├── image_processing.py   # Image text extraction
+> * ├── pdf_processing.py     # PDF text extraction (assumed)
+> * ├── generated-icon.png    # Project icon
+> * ├── requirements.txt      # Dependencies
+> * └── .streamlit/
+> *     └── secrets.toml      # API key storage
+
+
+### app.py:
+Main Streamlit app with improved UI, sidebar navigation, and loading animations.
+
+### domain_prompts.py:
+Contains domain-specific configuration (icons, descriptions, system prompts).
+
+### main.py:
+Contains core logic for handling different input modes and calling the Mistral API.
+
+### speech.py:
+Handles speech-to-text conversion.
+
+### image_processing.py:
+Handles OCR for image inputs using pytesseract.
+
+### pdf_processing.py:
+Handles text extraction from PDF files using PyMuPDF (fitz).
+
+### README.md:
+Project overview, setup, usage, deployment instructions, technology used, and live demo link.
+
+### docs/ folder:
+Contains additional documentation files: About Project, Technology Used, Future Scope, etc.
+
+### assets/ folder:
+Contains images like logos and any additional visual assets.
+
+### .streamlit/secrets.toml:
+Contains sensitive keys like MISTRAL_API_KEY.
+
+### PPT & Report:
+Prepared separately to showcase the project.
 
 
 **Contributing:**
@@ -1263,4 +1296,4 @@ This is a student project, but feedback is welcome! Feel free to:
 
 
 
-Thank You
+# Thank You
