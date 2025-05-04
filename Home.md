@@ -1245,38 +1245,38 @@ PyPDF2
 > * └── .streamlit/
 > *     └── secrets.toml      # API key storage
 
-
-### app.py:
+**### Summary of Files & Their Roles**
+* ### app.py:
 Main Streamlit app with improved UI, sidebar navigation, and loading animations.
 
-### domain_prompts.py:
+* ### domain_prompts.py:
 Contains domain-specific configuration (icons, descriptions, system prompts).
 
-### main.py:
+* ### main.py:
 Contains core logic for handling different input modes and calling the Mistral API.
 
-### speech.py:
+* ### speech.py:
 Handles speech-to-text conversion.
 
-### image_processing.py:
+* ### image_processing.py:
 Handles OCR for image inputs using pytesseract.
 
-### pdf_processing.py:
+* ### pdf_processing.py:
 Handles text extraction from PDF files using PyMuPDF (fitz).
 
-### README.md:
+* ### README.md:
 Project overview, setup, usage, deployment instructions, technology used, and live demo link.
 
-### docs/ folder:
+* ### docs/ folder:
 Contains additional documentation files: About Project, Technology Used, Future Scope, etc.
 
-### assets/ folder:
+* ### assets/ folder:
 Contains images like logos and any additional visual assets.
 
-### .streamlit/secrets.toml:
+* ### .streamlit/secrets.toml:
 Contains sensitive keys like MISTRAL_API_KEY.
 
-### PPT & Report:
+* ### PPT & Report:
 Prepared separately to showcase the project.
 
 
